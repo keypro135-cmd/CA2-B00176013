@@ -20,6 +20,8 @@ export default function App() {
     <View style={styles.container}>
 
       <Text>Add Event</Text>
+<View style={styles.chips}>
+
 
       {CATEGORIES.map((item) => (
         <Pressable
@@ -36,11 +38,13 @@ export default function App() {
         >
 
 
+
           <Text style={{ color: category === item ? 'blue' : 'black' }}>
             {item}
           </Text>
         </Pressable>
       ))}
+      </View>
       <Text>Selected category: {category}</Text>
 
       <TextInput
@@ -64,4 +68,13 @@ const styles = StyleSheet.create({
     fontSize: 28,
     fontWeight: 'bold',
   },
+
+  chips: {
+  flexDirection: 'row',
+  flexWrap: 'wrap',
+  justifyContent: 'center',
+  marginVertical: 16,
+},
+
 });
+
