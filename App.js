@@ -21,30 +21,27 @@ export default function App() {
 
       <Text>Add Event</Text>
 <View style={styles.chips}>
-
-
-      {CATEGORIES.map((item) => (
-        <Pressable
-
-          key={item}
-          onPress={() => setCategory(item)}
-          style={{
-            padding: 10,
-            margin: 4,
-            borderWidth: 1,
-            borderColor: category === item ? 'blue' : 'gray',
-            borderRadius: 10,
-          }}
-        >
-
-
-
-          <Text style={{ color: category === item ? 'blue' : 'black' }}>
-            {item}
-          </Text>
-        </Pressable>
-      ))}
-      </View>
+  {CATEGORIES.map((item) => (
+    <Pressable
+      key={item}
+      style={[
+        styles.chip,
+        category === item && styles.chipSelected,
+      ]}
+      onPress={() => setCategory(item)}
+    >
+      <Text
+        style={
+          category === item
+            ? styles.chipTextSelected
+            : styles.chipText
+        }
+      >
+        {item}
+      </Text>
+    </Pressable>
+  ))}
+</View>
       <Text>Selected category: {category}</Text>
 
       <TextInput
@@ -75,6 +72,29 @@ const styles = StyleSheet.create({
   justifyContent: 'center',
   marginVertical: 16,
 },
+
+chip: {
+  paddingVertical: 8,
+  paddingHorizontal: 14,
+  borderRadius: 16,
+  borderWidth: 1,
+  borderColor: '#999',
+  margin: 4,
+},
+
+chipSelected: {
+  backgroundColor: '#2563eb',
+  borderColor: '#2563eb',
+},
+
+chipText: {
+  color: '#333',
+},
+
+chipTextSelected: {
+  color: '#fff',
+},
+
 
 });
 
