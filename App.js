@@ -1,16 +1,21 @@
 import { useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
-import { Button, StyleSheet, Text, View } from 'react-native';
+import { Button, StyleSheet, Text, View, TextInput } from 'react-native';
 
 export default function App() {
   const [count, setCount] = useState(0);
+  const [description, setDescription] = useState('');
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>CrowdSense Dublin</Text>
-      <Text>Pressed: {count}</Text>
-      <Button title="Press me" onPress={() => setCount(count + 1)} />
-      <StatusBar style="auto" />
+
+      <Text>Add Event</Text>
+      <TextInput
+        placeholder="What is happening?"
+        value={description}
+        onChangeText={setDescription}
+      />
+
     </View>
   );
 }
