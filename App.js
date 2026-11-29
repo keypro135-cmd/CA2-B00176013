@@ -23,13 +23,25 @@ export default function App() {
 
       {CATEGORIES.map((item) => (
         <Pressable
+
           key={item}
           onPress={() => setCategory(item)}
+          style={{
+            padding: 10,
+            margin: 4,
+            borderWidth: 1,
+            borderColor: category === item ? 'blue' : 'gray',
+            borderRadius: 10,
+          }}
         >
-          <Text>{item}</Text>
+
+
+          <Text style={{ color: category === item ? 'blue' : 'black' }}>
+            {item}
+          </Text>
         </Pressable>
       ))}
-<Text>Selected category: {category}</Text>
+      <Text>Selected category: {category}</Text>
 
       <TextInput
         placeholder="What is happening?"
