@@ -94,7 +94,5 @@ chipText: {
 chipTextSelected: {
   color: '#fff',
 },
-
-
 });
 
