@@ -1,9 +1,15 @@
 import { useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
-import { Button, StyleSheet, Text, View, TextInput, Pressable } from 'react-native';
+import { Button, StyleSheet, Text, View, TextInput, Pressable, Alert } from 'react-native';
 
 export default function App() {
   const [count, setCount] = useState(0);
+  function handleSave() {
+  Alert.alert(
+    'Saved (test)',
+    `${category}: ${description}`
+  );
+}
   const [description, setDescription] = useState('');
   const [category, setCategory] = useState(null);
   const CATEGORIES = [
@@ -49,6 +55,7 @@ export default function App() {
         value={description}
         onChangeText={setDescription}
       />
+<Button title="Save" onPress={handleSave} />
 
     </View>
   );
