@@ -21,9 +21,15 @@ export default function App() {
 
       <Text>Add Event</Text>
 
-      <Pressable onPress={() => setCategory('Concert')}>
-        <Text>Concert</Text>
-      </Pressable>
+      {CATEGORIES.map((item) => (
+        <Pressable
+          key={item}
+          onPress={() => setCategory(item)}
+        >
+          <Text>{item}</Text>
+        </Pressable>
+      ))}
+<Text>Selected category: {category}</Text>
 
       <TextInput
         placeholder="What is happening?"
