@@ -7,17 +7,27 @@ const CATEGORIES = ['Concert', 'Protest', 'Crowd', 'Road closure', 'Danger'];
 export default function App() {
   const [description, setDescription] = useState('');
   const [category, setCategory] = useState(null);
+  const [events, setEvents] = useState([]);
 
   function handleSave() {
     const cleanDescription = description.trim();
 
     if (category === null) {
-  Alert.alert(
-    'Missing information',
-    'Please select a category.'
-  );
-  return;
-}
+
+      const newEvent = {
+        id: Date.now().toString(),
+        category: category,
+        description: cleanDescription,
+        latitude: 53.3498,
+        longitude: -6.2603,
+        createdAt: new Date().toISOString(),
+      };
+      Alert.alert(
+        'Missing information',
+        'Please select a category.'
+      );
+      return;
+    }
 
 
     Alert.alert('Event saved', `Category: ${category}\nDescription: ${cleanDescription}`);
