@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import {
   Button,
@@ -10,9 +10,9 @@ import {
   Alert,
   FlatList,
 } from 'react-native';
-import { db } from './firestoreConfig';
-import { collection, addDoc } from 'firebase/firestore';
 
+import { db } from './firestoreConfig';
+import { collection, addDoc, getDocs } from 'firebase/firestore';
 
 const CATEGORIES = ['Concert', 'Protest', 'Crowd', 'Road closure', 'Danger'];
 
@@ -20,6 +20,29 @@ export default function App() {
   const [description, setDescription] = useState('');
   const [category, setCategory] = useState(null);
   const [events, setEvents] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  async function loadEvents() {
+    try {
+      const snapshot = await getDocs(collection(db, 'events'));
+
+      const loadedEvents = snapshot.docs.map((doc) => ({
+        ...doc.data(),
+        id: doc.id,
+      }));
+
+      setEvents(loadedEvents);
+    } catch (error) {
+      console.error('Error loading events:', error);
+      Alert.alert('Error', 'Could not load events from Firebase.');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    loadEvents();
+  }, []);
 
   async function handleSave() {
     const cleanDescription = description.trim();
@@ -33,7 +56,6 @@ export default function App() {
     }
 
     const newEvent = {
-      id: Date.now().toString(),
       category: category,
       description: cleanDescription,
       latitude: 53.3498,
@@ -42,19 +64,24 @@ export default function App() {
     };
 
     try {
-      await addDoc(collection(db, 'events'), newEvent);
-      setEvents((previousEvents) => [...previousEvents, newEvent]);
-    } catch (error) {
-      Alert.alert('Error', 'Could not save event to Firebase.');
-      return;
-    }
-    Alert.alert(
-      'Event saved',
-      `Category: ${category}\nDescription: ${cleanDescription || 'No description'}`
-    );
+      const docRef = await addDoc(collection(db, 'events'), newEvent);
 
-    setDescription('');
-    setCategory(null);
+      setEvents((previousEvents) => [
+        ...previousEvents,
+        { ...newEvent, id: docRef.id },
+      ]);
+
+      Alert.alert(
+        'Event saved',
+        `Category: ${category}\nDescription: ${cleanDescription || 'No description'}`
+      );
+
+      setDescription('');
+      setCategory(null);
+    } catch (error) {
+      console.error('Error saving event:', error);
+      Alert.alert('Error', 'Could not save event to Firebase.');
+    }
   }
 
   return (
@@ -94,21 +121,29 @@ export default function App() {
 
         <Button title="Save" onPress={handleSave} />
 
-        <FlatList
-          style={styles.list}
-          data={events}
-          keyExtractor={(item) => item.id}
-          renderItem={({ item }) => (
-            <View style={styles.card}>
-              <Text style={styles.cardCategory}>{item.category}</Text>
-              <Text>{item.description || 'No description'}</Text>
-            </View>
-          )}
-          ListEmptyComponent={
-            <Text style={styles.empty}>No events yet</Text>
-          }
-          keyboardShouldPersistTaps="handled"
-        />
+        {loading ? (
+          <Text style={styles.empty}>Loading events...</Text>
+        ) : (
+          <FlatList
+            style={styles.list}
+            data={events}
+            keyExtractor={(item) => item.id}
+            renderItem={({ item }) => (
+              <View style={styles.card}>
+                <Text style={styles.cardCategory}>
+                  {item.category}
+                </Text>
+                <Text>
+                  {item.description || 'No description'}
+                </Text>
+              </View>
+            )}
+            ListEmptyComponent={
+              <Text style={styles.empty}>No events yet</Text>
+            }
+            keyboardShouldPersistTaps="handled"
+          />
+        )}
       </View>
 
       <StatusBar style="auto" />
@@ -195,5 +230,6 @@ const styles = StyleSheet.create({
   empty: {
     textAlign: 'center',
     color: '#888',
+    marginTop: 20,
   },
 });
