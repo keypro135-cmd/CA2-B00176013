@@ -1,6 +1,15 @@
 import { useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
-import { Button, StyleSheet, Text, View, TextInput, Pressable, Alert } from 'react-native';
+import {
+  Button,
+  StyleSheet,
+  Text,
+  View,
+  TextInput,
+  Pressable,
+  Alert,
+  FlatList,
+} from 'react-native';
 
 const CATEGORIES = ['Concert', 'Protest', 'Crowd', 'Road closure', 'Danger'];
 
@@ -13,15 +22,6 @@ export default function App() {
     const cleanDescription = description.trim();
 
     if (category === null) {
-
-      const newEvent = {
-        id: Date.now().toString(),
-        category: category,
-        description: cleanDescription,
-        latitude: 53.3498,
-        longitude: -6.2603,
-        createdAt: new Date().toISOString(),
-      };
       Alert.alert(
         'Missing information',
         'Please select a category.'
@@ -29,74 +29,110 @@ export default function App() {
       return;
     }
 
+    const newEvent = {
+      id: Date.now().toString(),
+      category: category,
+      description: cleanDescription,
+      latitude: 53.3498,
+      longitude: -6.2603,
+      createdAt: new Date().toISOString(),
+    };
 
-    Alert.alert('Event saved', `Category: ${category}\nDescription: ${cleanDescription}`);
+    setEvents((previousEvents) => [...previousEvents, newEvent]);
+
+    Alert.alert(
+      'Event saved',
+      `Category: ${category}\nDescription: ${cleanDescription || 'No description'}`
+    );
+
     setDescription('');
     setCategory(null);
   }
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Add Event</Text>
+      <View style={styles.content}>
+        <Text style={styles.title}>Add Event</Text>
 
-      <View style={styles.chips}>
-        {CATEGORIES.map((item) => (
-          <Pressable
-            key={item}
-            style={[styles.chip, category === item && styles.chipSelected]}
-            onPress={() => setCategory(item)}
-          >
-            <Text style={category === item ? styles.chipTextSelected : styles.chipText}>
-              {item}
-            </Text>
-          </Pressable>
-        ))}
+        <View style={styles.chips}>
+          {CATEGORIES.map((item) => (
+            <Pressable
+              key={item}
+              style={[
+                styles.chip,
+                category === item && styles.chipSelected,
+              ]}
+              onPress={() => setCategory(item)}
+            >
+              <Text
+                style={
+                  category === item
+                    ? styles.chipTextSelected
+                    : styles.chipText
+                }
+              >
+                {item}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
+
+        <TextInput
+          style={styles.input}
+          placeholder="What is happening? (optional)"
+          value={description}
+          onChangeText={setDescription}
+        />
+
+        <Button title="Save" onPress={handleSave} />
+
+        <FlatList
+          style={styles.list}
+          data={events}
+          keyExtractor={(item) => item.id}
+          renderItem={({ item }) => (
+            <View style={styles.card}>
+              <Text style={styles.cardCategory}>{item.category}</Text>
+              <Text>{item.description || 'No description'}</Text>
+            </View>
+          )}
+          ListEmptyComponent={
+            <Text style={styles.empty}>No events yet</Text>
+          }
+          keyboardShouldPersistTaps="handled"
+        />
       </View>
 
-      <TextInput
-        style={styles.input}
-        placeholder="What is happening?"
-        value={description}
-        onChangeText={setDescription}
-      />
-
-      <Button title="Save" onPress={handleSave} />
       <StatusBar style="auto" />
     </View>
   );
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#fff',
-    alignItems: 'center',
     justifyContent: 'center',
     padding: 20,
   },
-  title: { fontSize: 28, fontWeight: 'bold' },
+
+  content: {
+    width: '100%',
+  },
+
+  title: {
+    fontSize: 28,
+    fontWeight: 'bold',
+    textAlign: 'center',
+  },
+
   chips: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'center',
     marginVertical: 16,
   },
+
   chip: {
     paddingVertical: 8,
     paddingHorizontal: 14,
@@ -105,9 +141,20 @@ const styles = StyleSheet.create({
     borderColor: '#999',
     margin: 4,
   },
-  chipSelected: { backgroundColor: '#2563eb', borderColor: '#2563eb' },
-  chipText: { color: '#333' },
-  chipTextSelected: { color: '#fff' },
+
+  chipSelected: {
+    backgroundColor: '#2563eb',
+    borderColor: '#2563eb',
+  },
+
+  chipText: {
+    color: '#333',
+  },
+
+  chipTextSelected: {
+    color: '#fff',
+  },
+
   input: {
     borderWidth: 1,
     borderColor: '#ccc',
@@ -115,5 +162,30 @@ const styles = StyleSheet.create({
     padding: 10,
     width: '100%',
     marginBottom: 16,
+  },
+
+  list: {
+    width: '100%',
+    maxHeight: 200,
+    marginTop: 20,
+    flexGrow: 0,
+  },
+
+  card: {
+    borderWidth: 1,
+    borderColor: '#ddd',
+    borderRadius: 8,
+    padding: 12,
+    marginBottom: 8,
+  },
+
+  cardCategory: {
+    fontWeight: '600',
+    marginBottom: 4,
+  },
+
+  empty: {
+    textAlign: 'center',
+    color: '#888',
   },
 });
