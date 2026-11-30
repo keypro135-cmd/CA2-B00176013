@@ -10,6 +10,9 @@ import {
   Alert,
   FlatList,
 } from 'react-native';
+import { db } from './firestoreConfig';
+import { collection, addDoc } from 'firebase/firestore';
+
 
 const CATEGORIES = ['Concert', 'Protest', 'Crowd', 'Road closure', 'Danger'];
 
@@ -18,7 +21,7 @@ export default function App() {
   const [category, setCategory] = useState(null);
   const [events, setEvents] = useState([]);
 
-  function handleSave() {
+  async function handleSave() {
     const cleanDescription = description.trim();
 
     if (category === null) {
@@ -38,8 +41,13 @@ export default function App() {
       createdAt: new Date().toISOString(),
     };
 
-    setEvents((previousEvents) => [...previousEvents, newEvent]);
-
+    try {
+      await addDoc(collection(db, 'events'), newEvent);
+      setEvents((previousEvents) => [...previousEvents, newEvent]);
+    } catch (error) {
+      Alert.alert('Error', 'Could not save event to Firebase.');
+      return;
+    }
     Alert.alert(
       'Event saved',
       `Category: ${category}\nDescription: ${cleanDescription || 'No description'}`
