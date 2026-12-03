@@ -91,6 +91,19 @@ export default function App() {
       <View style={styles.content}>
         <Text style={styles.title}>Add Event</Text>
 
+
+        <MapView
+          style={styles.map}
+          initialRegion={{
+            latitude: 53.3498,
+            longitude: -6.2603,
+            latitudeDelta: 0.05,
+            longitudeDelta: 0.05,
+          }}
+        />
+
+
+
         <View style={styles.chips}>
           {CATEGORIES.map((item) => (
             <Pressable
@@ -160,6 +173,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: 20,
   },
+
+  map: {
+    width: '100%',
+    height: 220,
+    marginTop: 12,
+  },
+
 
   content: {
     width: '100%',
