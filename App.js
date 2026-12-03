@@ -10,6 +10,8 @@ import {
   Alert,
   FlatList,
 } from 'react-native';
+import MapView, { Marker } from 'react-native-maps';
+
 
 import { db } from './firestoreConfig';
 import { collection, addDoc, getDocs } from 'firebase/firestore';
