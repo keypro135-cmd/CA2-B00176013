@@ -10,11 +10,11 @@ import {
   Alert,
   FlatList,
 } from 'react-native';
-import MapView, { Marker } from 'react-native-maps';
-
+import MapScreen from './screens/MapScreen';
 
 import { db } from './firestoreConfig';
 import { collection, addDoc, getDocs } from 'firebase/firestore';
+
 
 const CATEGORIES = ['Concert', 'Protest', 'Crowd', 'Road closure', 'Danger'];
 
@@ -104,40 +104,11 @@ export default function App() {
       <View style={styles.content}>
         <Text style={styles.title}>Add Event</Text>
 
-
-        <MapView
-          key={events.length}
-
-          style={styles.map}
-          initialRegion={{
-            latitude: 53.3498,
-            longitude: -6.2603,
-            latitudeDelta: 0.05,
-            longitudeDelta: 0.05,
-          }}
-          onLongPress={(e) => setSelectedLocation(e.nativeEvent.coordinate)}
-        >
-
-          {events.map((item) => (
-            <Marker
-              key={item.id}
-              coordinate={{
-                latitude: item.latitude,
-                longitude: item.longitude,
-              }}
-              title={item.category}
-              description={item.description || 'No description'}
-            />
-          ))}
-
-          {selectedLocation && (
-            <Marker
-              coordinate={selectedLocation}
-              pinColor="blue"
-            />
-          )}
-
-        </MapView>
+        <MapScreen
+          events={events}
+          selectedLocation={selectedLocation}
+          setSelectedLocation={setSelectedLocation}
+        />
 
 
 
