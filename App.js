@@ -57,15 +57,25 @@ export default function App() {
         'Please select a category.'
       );
       return;
+
+    }
+
+    if (selectedLocation === null) {
+      Alert.alert(
+        'Missing information',
+        'Please select a location on the map.'
+      );
+      return;
     }
 
     const newEvent = {
       category: category,
       description: cleanDescription,
-      latitude: 53.3498,
-      longitude: -6.2603,
+      latitude: selectedLocation.latitude,
+      longitude: selectedLocation.longitude,
       createdAt: new Date().toISOString(),
     };
+    console.log('New event:', newEvent);
 
     try {
       const docRef = await addDoc(collection(db, 'events'), newEvent);
@@ -82,6 +92,7 @@ export default function App() {
 
       setDescription('');
       setCategory(null);
+      setSelectedLocation(null);
     } catch (error) {
       console.error('Error saving event:', error);
       Alert.alert('Error', 'Could not save event to Firebase.');
@@ -95,6 +106,8 @@ export default function App() {
 
 
         <MapView
+          key={events.length}
+
           style={styles.map}
           initialRegion={{
             latitude: 53.3498,
