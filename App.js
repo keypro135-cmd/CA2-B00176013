@@ -18,11 +18,13 @@ import { collection, addDoc, getDocs } from 'firebase/firestore';
 
 const CATEGORIES = ['Concert', 'Protest', 'Crowd', 'Road closure', 'Danger'];
 
+
 export default function App() {
   const [description, setDescription] = useState('');
   const [category, setCategory] = useState(null);
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [selectedLocation, setSelectedLocation] = useState(null);
 
   async function loadEvents() {
     try {
@@ -100,7 +102,10 @@ export default function App() {
             latitudeDelta: 0.05,
             longitudeDelta: 0.05,
           }}
+          onPress={(e) => setSelectedLocation(e.nativeEvent.coordinate)}
+
         >
+
           {events.map((item) => (
             <Marker
               key={item.id}
@@ -108,8 +113,18 @@ export default function App() {
                 latitude: item.latitude,
                 longitude: item.longitude,
               }}
+              title={item.category}
+              description={item.description || 'No description'}
             />
           ))}
+
+          {selectedLocation && (
+            <Marker
+              coordinate={selectedLocation}
+              pinColor="blue"
+            />
+          )}
+
         </MapView>
 
 
