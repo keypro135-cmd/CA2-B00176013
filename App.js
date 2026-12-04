@@ -115,8 +115,7 @@ export default function App() {
             latitudeDelta: 0.05,
             longitudeDelta: 0.05,
           }}
-          onPress={(e) => setSelectedLocation(e.nativeEvent.coordinate)}
-
+          onLongPress={(e) => setSelectedLocation(e.nativeEvent.coordinate)}
         >
 
           {events.map((item) => (
