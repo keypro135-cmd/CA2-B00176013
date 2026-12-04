@@ -14,7 +14,7 @@ import MapScreen from './screens/MapScreen';
 
 import { db } from './firestoreConfig';
 import { collection, addDoc, getDocs } from 'firebase/firestore';
-
+import AddEventScreen from './screens/AddEventScreen';
 
 const CATEGORIES = ['Concert', 'Protest', 'Crowd', 'Road closure', 'Danger'];
 
@@ -25,6 +25,7 @@ export default function App() {
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedLocation, setSelectedLocation] = useState(null);
+  const [screen, setScreen] = useState('map');
 
   async function loadEvents() {
     try {
@@ -104,45 +105,36 @@ export default function App() {
       <View style={styles.content}>
         <Text style={styles.title}>Add Event</Text>
 
-        <MapScreen
-          events={events}
-          selectedLocation={selectedLocation}
-          setSelectedLocation={setSelectedLocation}
-        />
+        {screen === 'map' ? (
+          <>
+            <MapScreen
+              events={events}
+              selectedLocation={selectedLocation}
+              setSelectedLocation={setSelectedLocation}
+            />
 
+            <Button
+              title="+ Add Event"
+              onPress={() => setScreen('add')}
+            />
+          </>
+        ) : (
+          <>
+            <Button
+              title="Back to Map"
+              onPress={() => setScreen('map')}
+            />
 
-
-        <View style={styles.chips}>
-          {CATEGORIES.map((item) => (
-            <Pressable
-              key={item}
-              style={[
-                styles.chip,
-                category === item && styles.chipSelected,
-              ]}
-              onPress={() => setCategory(item)}
-            >
-              <Text
-                style={
-                  category === item
-                    ? styles.chipTextSelected
-                    : styles.chipText
-                }
-              >
-                {item}
-              </Text>
-            </Pressable>
-          ))}
-        </View>
-
-        <TextInput
-          style={styles.input}
-          placeholder="What is happening? (optional)"
-          value={description}
-          onChangeText={setDescription}
-        />
-
-        <Button title="Save" onPress={handleSave} />
+            <AddEventScreen
+              categories={CATEGORIES}
+              category={category}
+              setCategory={setCategory}
+              description={description}
+              setDescription={setDescription}
+              onSave={handleSave}
+            />
+          </>
+        )}
 
         {loading ? (
           <Text style={styles.empty}>Loading events...</Text>
