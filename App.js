@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import {
@@ -5,21 +6,31 @@ import {
   StyleSheet,
   Text,
   View,
-  TextInput,
-  Pressable,
   Alert,
   FlatList,
 } from 'react-native';
-import MapScreen from './screens/MapScreen';
 
-import { db } from './firestoreConfig';
-import { collection, addDoc, getDocs } from 'firebase/firestore';
+// Import the two screens used in the app
+import MapScreen from './screens/MapScreen';
 import AddEventScreen from './screens/AddEventScreen';
 
-const CATEGORIES = ['Concert', 'Protest', 'Crowd', 'Road closure', 'Danger'];
+// Import Firebase database and functions to save and load events
+import { db } from './firestoreConfig';
+import { collection, addDoc, getDocs } from 'firebase/firestore';
 
+// Available event categories
+const CATEGORIES = [
+  'Concert',
+  'Protest',
+  'Crowd',
+  'Road closure',
+  'Danger',
+];
 
 export default function App() {
+
+  // APP STATE
+  // Store the event form data, saved events and current screen
   const [description, setDescription] = useState('');
   const [category, setCategory] = useState(null);
   const [events, setEvents] = useState([]);
@@ -27,40 +38,51 @@ export default function App() {
   const [selectedLocation, setSelectedLocation] = useState(null);
   const [screen, setScreen] = useState('map');
 
+
+  // LOAD EVENTS FROM FIREBASE
+  // Get all saved events from the Firestore database
   async function loadEvents() {
     try {
       const snapshot = await getDocs(collection(db, 'events'));
 
+      // Convert Firebase documents into an array of events
       const loadedEvents = snapshot.docs.map((doc) => ({
         ...doc.data(),
         id: doc.id,
       }));
 
+      // Update the event list in the app
       setEvents(loadedEvents);
     } catch (error) {
       console.error('Error loading events:', error);
       Alert.alert('Error', 'Could not load events from Firebase.');
     } finally {
+      // Stop showing the loading message
       setLoading(false);
     }
   }
 
+  // Load events automatically when the app first opens
   useEffect(() => {
     loadEvents();
   }, []);
 
+
+  // SAVE A NEW EVENT
+  // Check user input and save the event to Firebase
   async function handleSave() {
     const cleanDescription = description.trim();
 
+    // Make sure the user has selected an event category
     if (category === null) {
       Alert.alert(
         'Missing information',
         'Please select a category.'
       );
       return;
-
     }
 
+    // Make sure the user has selected a location on the map
     if (selectedLocation === null) {
       Alert.alert(
         'Missing information',
@@ -69,6 +91,7 @@ export default function App() {
       return;
     }
 
+    // Prepare the event data before saving it
     const newEvent = {
       category: category,
       description: cleanDescription,
@@ -76,55 +99,118 @@ export default function App() {
       longitude: selectedLocation.longitude,
       createdAt: new Date().toISOString(),
     };
-    console.log('New event:', newEvent);
 
     try {
-      const docRef = await addDoc(collection(db, 'events'), newEvent);
+      // Save the new event in the Firestore events collection
+      const docRef = await addDoc(
+        collection(db, 'events'),
+        newEvent
+      );
 
+      // Add the saved event to the local list
+      // This updates the map without loading everything again
       setEvents((previousEvents) => [
         ...previousEvents,
         { ...newEvent, id: docRef.id },
       ]);
 
+      // Show a confirmation message
       Alert.alert(
         'Event saved',
         `Category: ${category}\nDescription: ${cleanDescription || 'No description'}`
       );
 
+      // Clear the form and remove the selected blue marker
       setDescription('');
       setCategory(null);
       setSelectedLocation(null);
+
+      // Return to the map after saving the event
+      setScreen('map');
     } catch (error) {
       console.error('Error saving event:', error);
       Alert.alert('Error', 'Could not save event to Firebase.');
     }
   }
 
+
+  // APP INTERFACE
+  // Display either the map screen or the add event screen
   return (
     <View style={styles.container}>
       <View style={styles.content}>
-        <Text style={styles.title}>Add Event</Text>
+
+        {/* Change the title depending on the current screen */}
+        <Text style={styles.title}>
+          {screen === 'map' ? 'Events Map' : 'Add Event'}
+        </Text>
 
         {screen === 'map' ? (
           <>
+
+            {/* MAP SCREEN */}
+            {/* Show saved events and allow location selection */}
             <MapScreen
               events={events}
               selectedLocation={selectedLocation}
               setSelectedLocation={setSelectedLocation}
             />
 
+            {/* Open the form to create a new event */}
             <Button
               title="+ Add Event"
               onPress={() => setScreen('add')}
             />
+
+
+            {/* EVENT LIST */}
+            {/* Show a loading message or display saved events */}
+            {loading ? (
+              <Text style={styles.empty}>
+                Loading events...
+              </Text>
+            ) : (
+              <FlatList
+                style={styles.list}
+                data={events}
+
+                // Use the Firebase document ID for each event
+                keyExtractor={(item) => item.id}
+
+                // Display the category and description of each event
+                renderItem={({ item }) => (
+                  <View style={styles.card}>
+                    <Text style={styles.cardCategory}>
+                      {item.category}
+                    </Text>
+                    <Text>
+                      {item.description || 'No description'}
+                    </Text>
+                  </View>
+                )}
+
+                // Message displayed when there are no events
+                ListEmptyComponent={
+                  <Text style={styles.empty}>
+                    No events yet
+                  </Text>
+                }
+
+                keyboardShouldPersistTaps="handled"
+              />
+            )}
           </>
         ) : (
           <>
+
+            {/* ADD EVENT SCREEN */}
+            {/* Return to the map without saving */}
             <Button
               title="Back to Map"
               onPress={() => setScreen('map')}
             />
 
+            {/* Show the form and pass the required data and functions */}
             <AddEventScreen
               categories={CATEGORIES}
               category={category}
@@ -136,37 +222,20 @@ export default function App() {
           </>
         )}
 
-        {loading ? (
-          <Text style={styles.empty}>Loading events...</Text>
-        ) : (
-          <FlatList
-            style={styles.list}
-            data={events}
-            keyExtractor={(item) => item.id}
-            renderItem={({ item }) => (
-              <View style={styles.card}>
-                <Text style={styles.cardCategory}>
-                  {item.category}
-                </Text>
-                <Text>
-                  {item.description || 'No description'}
-                </Text>
-              </View>
-            )}
-            ListEmptyComponent={
-              <Text style={styles.empty}>No events yet</Text>
-            }
-            keyboardShouldPersistTaps="handled"
-          />
-        )}
       </View>
 
+      {/* Control the phone status bar appearance */}
       <StatusBar style="auto" />
     </View>
   );
 }
 
+
+// APP STYLES
+// Control the appearance and layout of the main screen
 const styles = StyleSheet.create({
+
+  // Main container: white background, spacing and vertical alignment
   container: {
     flex: 1,
     backgroundColor: '#fff',
@@ -174,63 +243,20 @@ const styles = StyleSheet.create({
     padding: 20,
   },
 
-  map: {
-    width: '100%',
-    height: 250,
-    borderRadius: 12,
-    marginTop: 12,
-    marginBottom: 10,
-  },
-
-
+  // Content area: use the available screen width
   content: {
     width: '100%',
   },
 
+  // Screen title: large, bold and centred
   title: {
     fontSize: 28,
     fontWeight: 'bold',
     textAlign: 'center',
+    marginBottom: 10,
   },
 
-  chips: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'center',
-    marginVertical: 16,
-  },
-
-  chip: {
-    paddingVertical: 8,
-    paddingHorizontal: 14,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: '#999',
-    margin: 4,
-  },
-
-  chipSelected: {
-    backgroundColor: '#2563eb',
-    borderColor: '#2563eb',
-  },
-
-  chipText: {
-    color: '#333',
-  },
-
-  chipTextSelected: {
-    color: '#fff',
-  },
-
-  input: {
-    borderWidth: 1,
-    borderColor: '#ccc',
-    borderRadius: 8,
-    padding: 10,
-    width: '100%',
-    marginBottom: 16,
-  },
-
+  // Event list: control its width, height and top spacing
   list: {
     width: '100%',
     maxHeight: 200,
@@ -238,6 +264,7 @@ const styles = StyleSheet.create({
     flexGrow: 0,
   },
 
+  // Event card: border, rounded corners and internal spacing
   card: {
     borderWidth: 1,
     borderColor: '#ddd',
@@ -246,11 +273,13 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
 
+  // Event category: make the category name stand out
   cardCategory: {
     fontWeight: '600',
     marginBottom: 4,
   },
 
+  // Loading and empty list messages
   empty: {
     textAlign: 'center',
     color: '#888',
