@@ -98,6 +98,7 @@ export default function App() {
       latitude: selectedLocation.latitude,
       longitude: selectedLocation.longitude,
       createdAt: new Date().toISOString(),
+      completed: false,
     };
 
     try {
