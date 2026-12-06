@@ -16,7 +16,13 @@ import AddEventScreen from './screens/AddEventScreen';
 
 // Import Firebase database and functions to save and load events
 import { db } from './firestoreConfig';
-import { collection, addDoc, getDocs } from 'firebase/firestore';
+import {
+  collection,
+  addDoc,
+  getDocs,
+  doc,
+  updateDoc,
+} from 'firebase/firestore';
 
 // Available event categories
 const CATEGORIES = [
@@ -79,6 +85,31 @@ export default function App() {
         'Missing information',
         'Please select a category.'
       );
+
+      // MARK EVENT AS COMPLETED
+      // Update the event status in Firebase and in the local list
+      async function handleComplete(eventId) {
+        try {
+          const eventRef = doc(db, 'events', eventId);
+
+          await updateDoc(eventRef, {
+            completed: true,
+          });
+
+          setEvents((previousEvents) =>
+            previousEvents.map((item) =>
+              item.id === eventId
+                ? { ...item, completed: true }
+                : item
+            )
+          );
+        } catch (error) {
+          console.error('Error completing event:', error);
+          Alert.alert('Error', 'Could not complete the event.');
+        }
+      }
+
+
       return;
     }
 
