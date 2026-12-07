@@ -14,7 +14,7 @@ import {
 import MapScreen from './screens/MapScreen';
 import AddEventScreen from './screens/AddEventScreen';
 
-// Import Firebase database and functions to save and load events
+// Import Firebase database and functions to save, load and update events
 import { db } from './firestoreConfig';
 import {
   collection,
@@ -85,31 +85,6 @@ export default function App() {
         'Missing information',
         'Please select a category.'
       );
-
-      // MARK EVENT AS COMPLETED
-      // Update the event status in Firebase and in the local list
-      async function handleComplete(eventId) {
-        try {
-          const eventRef = doc(db, 'events', eventId);
-
-          await updateDoc(eventRef, {
-            completed: true,
-          });
-
-          setEvents((previousEvents) =>
-            previousEvents.map((item) =>
-              item.id === eventId
-                ? { ...item, completed: true }
-                : item
-            )
-          );
-        } catch (error) {
-          console.error('Error completing event:', error);
-          Alert.alert('Error', 'Could not complete the event.');
-        }
-      }
-
-
       return;
     }
 
@@ -166,6 +141,34 @@ export default function App() {
   }
 
 
+  // MARK EVENT AS COMPLETED
+  // Update the event status in Firebase and in the local event list
+  async function handleComplete(eventId) {
+    try {
+      // Find the selected event in Firebase using its document ID
+      const eventRef = doc(db, 'events', eventId);
+
+      // Update the completed field in Firestore
+      await updateDoc(eventRef, {
+        completed: true,
+      });
+
+      // Update the event status in the local list
+      // Keep all other event information unchanged
+      setEvents((previousEvents) =>
+        previousEvents.map((item) =>
+          item.id === eventId
+            ? { ...item, completed: true }
+            : item
+        )
+      );
+    } catch (error) {
+      console.error('Error completing event:', error);
+      Alert.alert('Error', 'Could not complete the event.');
+    }
+  }
+
+
   // APP INTERFACE
   // Display either the map screen or the add event screen
   return (
@@ -186,6 +189,7 @@ export default function App() {
               events={events}
               selectedLocation={selectedLocation}
               setSelectedLocation={setSelectedLocation}
+              onComplete={handleComplete}
             />
 
             {/* Open the form to create a new event */}
@@ -210,13 +214,24 @@ export default function App() {
                 keyExtractor={(item) => item.id}
 
                 // Display the category and description of each event
+                // Display event details and completion status
                 renderItem={({ item }) => (
                   <View style={styles.card}>
                     <Text style={styles.cardCategory}>
                       {item.category}
                     </Text>
+
                     <Text>
                       {item.description || 'No description'}
+                    </Text>
+
+                    {/* Show whether the event is active or completed */}
+                    <Text style={
+                      item.completed === true
+                        ? styles.completedStatus
+                        : styles.activeStatus
+                    }>
+                      {item.completed === true ? 'Completed' : 'Active'}
                     </Text>
                   </View>
                 )}
@@ -310,6 +325,22 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     marginBottom: 4,
   },
+
+
+  // Completed event status: green text
+  completedStatus: {
+    color: '#16a34a',
+    fontWeight: '600',
+    marginTop: 6,
+  },
+
+  // Active event status: blue text
+  activeStatus: {
+    color: '#2563eb',
+    fontWeight: '600',
+    marginTop: 6,
+  },
+
 
   // Loading and empty list messages
   empty: {

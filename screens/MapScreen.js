@@ -49,17 +49,19 @@ export default function MapScreen({
       >
 
         {/* SAVED EVENT MARKERS */}
-        {/* Display saved events and allow the user to select one */}
-        {events.map((item) => (
-          <Marker
-            key={item.id}
-            coordinate={{
-              latitude: item.latitude,
-              longitude: item.longitude,
-            }}
-            onPress={() => setSelectedEventId(item.id)}
-          />
-        ))}
+        {/* Show only active events on the map */}
+        {events
+          .filter((item) => item.completed !== true)
+          .map((item) => (
+            <Marker
+              key={item.id}
+              coordinate={{
+                latitude: item.latitude,
+                longitude: item.longitude,
+              }}
+              onPress={() => setSelectedEventId(item.id)}
+            />
+          ))}
 
         {/* SELECTED LOCATION MARKER */}
         {/* Show a blue marker for a new event location */}
@@ -107,7 +109,7 @@ export default function MapScreen({
               styles.completeButton,
               pressed && styles.completeButtonPressed,
               selectedEvent.completed === true &&
-                styles.completedButton,
+              styles.completedButton,
             ]}
             onPress={() => onComplete(selectedEvent.id)}
           >
@@ -147,7 +149,7 @@ const styles = StyleSheet.create({
   // Map size and spacing
   map: {
     width: '100%',
-    height: 300,
+    height: 430,
     borderRadius: 12,
     marginTop: 12,
     marginBottom: 10,
