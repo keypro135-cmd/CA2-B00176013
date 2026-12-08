@@ -12,6 +12,8 @@ import MapView, { Marker } from 'react-native-maps';
 // Display the map, saved events and selected location
 export default function MapScreen({
   events,
+  region,
+  onRegionChange,
   selectedLocation,
   setSelectedLocation,
   onComplete,
@@ -30,16 +32,11 @@ export default function MapScreen({
     <View style={styles.container}>
 
       {/* MAP SETUP */}
-      {/* Display the map centred on Dublin */}
+      {/* Open the map at the last viewed position */}
       <MapView
-        key={events.length}
         style={styles.map}
-        initialRegion={{
-          latitude: 53.3498,
-          longitude: -6.2603,
-          latitudeDelta: 0.05,
-          longitudeDelta: 0.05,
-        }}
+        initialRegion={region}
+        onRegionChangeComplete={onRegionChange}
 
         // Select a new location by holding a finger on the map
         onLongPress={(e) => {
@@ -141,15 +138,16 @@ export default function MapScreen({
 // MAP SCREEN STYLES
 const styles = StyleSheet.create({
 
-  // Main container
+  // Main container: take the space left by the title, button and list
   container: {
+    flex: 1,
     width: '100%',
   },
 
   // Map size and spacing
   map: {
+    flex: 1,
     width: '100%',
-    height: 430,
     borderRadius: 12,
     marginTop: 12,
     marginBottom: 10,

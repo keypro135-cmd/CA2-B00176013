@@ -9,6 +9,10 @@ import {
   Alert,
   FlatList,
 } from 'react-native';
+import {
+  SafeAreaProvider,
+  SafeAreaView,
+} from 'react-native-safe-area-context';
 
 // Import the two screens used in the app
 import MapScreen from './screens/MapScreen';
@@ -33,6 +37,14 @@ const CATEGORIES = [
   'Danger',
 ];
 
+// Map position when the app first opens: centred on Dublin
+const DUBLIN_REGION = {
+  latitude: 53.3498,
+  longitude: -6.2603,
+  latitudeDelta: 0.05,
+  longitudeDelta: 0.05,
+};
+
 export default function App() {
 
   // APP STATE
@@ -43,33 +55,34 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [selectedLocation, setSelectedLocation] = useState(null);
   const [screen, setScreen] = useState('map');
+  // Remember the map position while the user is on the add event screen
+  const [mapRegion, setMapRegion] = useState(DUBLIN_REGION);
 
 
   // LOAD EVENTS FROM FIREBASE
-  // Get all saved events from the Firestore database
-  async function loadEvents() {
-    try {
-      const snapshot = await getDocs(collection(db, 'events'));
-
-      // Convert Firebase documents into an array of events
-      const loadedEvents = snapshot.docs.map((doc) => ({
-        ...doc.data(),
-        id: doc.id,
-      }));
-
-      // Update the event list in the app
-      setEvents(loadedEvents);
-    } catch (error) {
-      console.error('Error loading events:', error);
-      Alert.alert('Error', 'Could not load events from Firebase.');
-    } finally {
-      // Stop showing the loading message
-      setLoading(false);
-    }
-  }
-
-  // Load events automatically when the app first opens
+  // Get all saved events from the Firestore database when the app first opens
   useEffect(() => {
+    async function loadEvents() {
+      try {
+        const snapshot = await getDocs(collection(db, 'events'));
+
+        // Convert Firebase documents into an array of events
+        const loadedEvents = snapshot.docs.map((doc) => ({
+          ...doc.data(),
+          id: doc.id,
+        }));
+
+        // Update the event list in the app
+        setEvents(loadedEvents);
+      } catch (error) {
+        console.error('Error loading events:', error);
+        Alert.alert('Error', 'Could not load events from Firebase.');
+      } finally {
+        // Stop showing the loading message
+        setLoading(false);
+      }
+    }
+
     loadEvents();
   }, []);
 
@@ -172,108 +185,112 @@ export default function App() {
   // APP INTERFACE
   // Display either the map screen or the add event screen
   return (
-    <View style={styles.container}>
-      <View style={styles.content}>
+    <SafeAreaProvider>
+      <SafeAreaView style={styles.container}>
+        <View style={styles.content}>
 
-        {/* Change the title depending on the current screen */}
-        <Text style={styles.title}>
-          {screen === 'map' ? 'Events Map' : 'Add Event'}
-        </Text>
+          {/* Change the title depending on the current screen */}
+          <Text style={styles.title}>
+            {screen === 'map' ? 'Events Map' : 'Add Event'}
+          </Text>
 
-        {screen === 'map' ? (
-          <>
+          {screen === 'map' ? (
+            <>
 
-            {/* MAP SCREEN */}
-            {/* Show saved events and allow location selection */}
-            <MapScreen
-              events={events}
-              selectedLocation={selectedLocation}
-              setSelectedLocation={setSelectedLocation}
-              onComplete={handleComplete}
-            />
-
-            {/* Open the form to create a new event */}
-            <Button
-              title="+ Add Event"
-              onPress={() => setScreen('add')}
-            />
-
-
-            {/* EVENT LIST */}
-            {/* Show a loading message or display saved events */}
-            {loading ? (
-              <Text style={styles.empty}>
-                Loading events...
-              </Text>
-            ) : (
-              <FlatList
-                style={styles.list}
-                data={events}
-
-                // Use the Firebase document ID for each event
-                keyExtractor={(item) => item.id}
-
-                // Display the category and description of each event
-                // Display event details and completion status
-                renderItem={({ item }) => (
-                  <View style={styles.card}>
-                    <Text style={styles.cardCategory}>
-                      {item.category}
-                    </Text>
-
-                    <Text>
-                      {item.description || 'No description'}
-                    </Text>
-
-                    {/* Show whether the event is active or completed */}
-                    <Text style={
-                      item.completed === true
-                        ? styles.completedStatus
-                        : styles.activeStatus
-                    }>
-                      {item.completed === true ? 'Completed' : 'Active'}
-                    </Text>
-                  </View>
-                )}
-
-                // Message displayed when there are no events
-                ListEmptyComponent={
-                  <Text style={styles.empty}>
-                    No events yet
-                  </Text>
-                }
-
-                keyboardShouldPersistTaps="handled"
+              {/* MAP SCREEN */}
+              {/* Show saved events and allow location selection */}
+              <MapScreen
+                events={events}
+                region={mapRegion}
+                onRegionChange={setMapRegion}
+                selectedLocation={selectedLocation}
+                setSelectedLocation={setSelectedLocation}
+                onComplete={handleComplete}
               />
-            )}
-          </>
-        ) : (
-          <>
 
-            {/* ADD EVENT SCREEN */}
-            {/* Return to the map without saving */}
-            <Button
-              title="Back to Map"
-              onPress={() => setScreen('map')}
-            />
+              {/* Open the form to create a new event */}
+              <Button
+                title="+ Add Event"
+                onPress={() => setScreen('add')}
+              />
 
-            {/* Show the form and pass the required data and functions */}
-            <AddEventScreen
-              categories={CATEGORIES}
-              category={category}
-              setCategory={setCategory}
-              description={description}
-              setDescription={setDescription}
-              onSave={handleSave}
-            />
-          </>
-        )}
 
-      </View>
+              {/* EVENT LIST */}
+              {/* Show a loading message or display saved events */}
+              {loading ? (
+                <Text style={styles.empty}>
+                  Loading events...
+                </Text>
+              ) : (
+                <FlatList
+                  style={styles.list}
+                  data={events}
 
-      {/* Control the phone status bar appearance */}
-      <StatusBar style="auto" />
-    </View>
+                  // Use the Firebase document ID for each event
+                  keyExtractor={(item) => item.id}
+
+                  // Display the category and description of each event
+                  // Display event details and completion status
+                  renderItem={({ item }) => (
+                    <View style={styles.card}>
+                      <Text style={styles.cardCategory}>
+                        {item.category}
+                      </Text>
+
+                      <Text>
+                        {item.description || 'No description'}
+                      </Text>
+
+                      {/* Show whether the event is active or completed */}
+                      <Text style={
+                        item.completed === true
+                          ? styles.completedStatus
+                          : styles.activeStatus
+                      }>
+                        {item.completed === true ? 'Completed' : 'Active'}
+                      </Text>
+                    </View>
+                  )}
+
+                  // Message displayed when there are no events
+                  ListEmptyComponent={
+                    <Text style={styles.empty}>
+                      No events yet
+                    </Text>
+                  }
+
+                  keyboardShouldPersistTaps="handled"
+                />
+              )}
+            </>
+          ) : (
+            <>
+
+              {/* ADD EVENT SCREEN */}
+              {/* Return to the map without saving */}
+              <Button
+                title="Back to Map"
+                onPress={() => setScreen('map')}
+              />
+
+              {/* Show the form and pass the required data and functions */}
+              <AddEventScreen
+                categories={CATEGORIES}
+                category={category}
+                setCategory={setCategory}
+                description={description}
+                setDescription={setDescription}
+                onSave={handleSave}
+              />
+            </>
+          )}
+
+        </View>
+
+        {/* Control the phone status bar appearance */}
+        <StatusBar style="auto" />
+      </SafeAreaView>
+    </SafeAreaProvider>
   );
 }
 
@@ -282,17 +299,19 @@ export default function App() {
 // Control the appearance and layout of the main screen
 const styles = StyleSheet.create({
 
-  // Main container: white background, spacing and vertical alignment
+  // Main container: white background and spacing inside the safe area
   container: {
     flex: 1,
     backgroundColor: '#fff',
-    justifyContent: 'center',
-    padding: 20,
+    paddingHorizontal: 20,
+    paddingVertical: 10,
   },
 
-  // Content area: use the available screen width
+  // Content area: fill the screen, centring the add event form vertically
   content: {
+    flex: 1,
     width: '100%',
+    justifyContent: 'center',
   },
 
   // Screen title: large, bold and centred
